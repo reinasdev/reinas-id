@@ -1,0 +1,72 @@
+{
+  "name": "reinas-id",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Serviço de identidade dos produtos Reinas",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/reinasdev/reinas-id.git"
+  },
+  "scripts": {
+    "dev": "next dev --turbopack --port 3001 --hostname 0.0.0.0",
+    "build": "next build",
+    "build:deploy": "npm run db:migrate && npm run build",
+    "start": "next start --port 3001 --hostname 0.0.0.0",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:install": "playwright install chromium",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "tsx src/infrastructure/db/migrate.ts",
+    "db:validate": "tsx src/infrastructure/db/validate-migrations.ts",
+    "db:studio": "drizzle-kit studio"
+  },
+  "dependencies": {
+    "@reinas/ui": "git+https://github.com/reinasdev/reinas-ui.git#main",
+    "drizzle-orm": "^0.45.2",
+    "lucide-react": "^0.545.0",
+    "next": "^16.3.1",
+    "nodemailer": "^9.0.5",
+    "pg": "^8.16.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.61.0",
+    "@tailwindcss/postcss": "^4.1.14",
+    "@types/node": "^24.7.0",
+    "@types/nodemailer": "^7.0.2",
+    "@types/pg": "^8.15.5",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "drizzle-kit": "^0.31.5",
+    "eslint": "^9.37.0",
+    "eslint-config-next": "^16.3.1",
+    "tailwindcss": "^4.1.14",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.4"
+  },
+  "overrides": {
+    "postcss": "^8.5.23"
+  },
+  "//optionalDependencies": "O lock gerado no Windows não registra os binários nativos de Linux, e `npm ci` só instala o que está no lock — sem isso o build em container e no CI quebra. Declará-los aqui força o registro; em cada plataforma o npm instala apenas os compatíveis.",
+  "optionalDependencies": {
+    "@esbuild/linux-arm64": "0.25.12",
+    "@esbuild/linux-x64": "0.25.12",
+    "@rollup/rollup-linux-arm64-gnu": "4.62.4",
+    "@rollup/rollup-linux-x64-gnu": "4.62.4",
+    "@tailwindcss/oxide-linux-arm64-gnu": "4.3.3",
+    "@tailwindcss/oxide-linux-x64-gnu": "4.3.3",
+    "@unrs/resolver-binding-linux-arm64-gnu": "1.12.2",
+    "@unrs/resolver-binding-linux-x64-gnu": "1.12.2",
+    "lightningcss-linux-arm64-gnu": "1.32.0",
+    "lightningcss-linux-x64-gnu": "1.32.0"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -1,0 +1,50 @@
+name: reinas-id
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: reinas_id
+      POSTGRES_USER: reinas_id
+      POSTGRES_PASSWORD: reinas_id
+    ports: ["5433:5432"]
+    volumes: ["postgres_data:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U reinas_id -d reinas_id"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Caixa de entrada local: é aqui que os códigos de acesso aparecem.
+  # As aplicações clientes (reinas-poker) também leem daqui nos testes E2E.
+  mailpit:
+    image: axllent/mailpit:v1.27
+    ports: ["1025:1025", "8025:8025"]
+
+  app:
+    build: { context: ., target: development }
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://reinas_id:reinas_id@postgres:5432/reinas_id
+      SMTP_HOST: mailpit
+      APP_URL: http://localhost:3001
+    ports: ["3001:3001"]
+    volumes: [".:/app", "/app/node_modules", "/app/.next"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mailpit: { condition: service_started }
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+
+volumes:
+  postgres_data:

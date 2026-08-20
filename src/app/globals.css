@@ -1,0 +1,6 @@
+@import "tailwindcss";
+@import "@reinas/ui/styles.css";
+
+/* O Tailwind ignora node_modules por padrão; este @source explícito faz ele
+   enxergar as classes usadas dentro do design system. */
+@source "../../node_modules/@reinas/ui/src";

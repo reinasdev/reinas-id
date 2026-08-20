@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+env:
+  DATABASE_URL: postgresql://reinas_id:reinas_id@localhost:5432/reinas_id
+  AUTH_HASH_SECRET: ci-secret-with-at-least-32-characters
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: reinas_id
+          POSTGRES_USER: reinas_id
+          POSTGRES_PASSWORD: reinas_id
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reinas_id -d reinas_id"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+
+      - name: Migrations
+        run: |
+          npm run db:migrate
+          npm run db:validate
+          npm run db:generate
+          git diff --exit-code -- drizzle
+
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+        env: { RUN_DB_TESTS: "1" }
+      - run: npm run build
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: validate
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: reinas_id
+          POSTGRES_USER: reinas_id
+          POSTGRES_PASSWORD: reinas_id
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U reinas_id -d reinas_id"
+          --health-interval 5s --health-timeout 5s --health-retries 20
+      mailpit:
+        image: axllent/mailpit:v1.27
+        ports: ["1025:1025", "8025:8025"]
+    env:
+      SMTP_HOST: localhost
+      SMTP_PORT: "1025"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run db:migrate
+      - run: npm run test:e2e
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: test-results/screenshots
+          if-no-files-found: ignore
+          retention-days: 7
